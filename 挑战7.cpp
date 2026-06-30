@@ -10,7 +10,7 @@ int main()
 {
 	int Iint[1000];
 	int i,j,n,a;
-	printf("¿¼ÉúÊý£º");
+	printf("è€ƒç”Ÿæ•°ï¼š");
 	scanf("%d",&a);
 	for (i = 0; i < a; i++)
 	{
