@@ -47,6 +47,13 @@ int main()
 	printf("\n\n");
 	FILE *max = fopen("D:\\VS2015\\now1.txt", "w");    //文件指针（奖牌数最多的国家）
 	FILE *min = fopen("D:\\VS2015\\now2.txt", "w");    //文件指针（奖牌数最少的国家）
+	if (max == NULL || min == NULL)
+	{
+		printf("Error: cannot open output files for writing!\n");
+		if (max != NULL) fclose(max);
+		if (min != NULL) fclose(min);
+		return 1;
+	}
 	fprintf(max, "%-12s%-8d%-8d%-8d%-8d\n", a[7].nation, a[7].goldNumber, a[7].silverNumber, a[7].bronzeNumber, a[7].sum); //将奖牌数最多的国家写到文件now1.txt中
 	fprintf(min, "%-12s%-8d%-8d%-8d%-8d\n", a[0].nation, a[0].goldNumber, a[0].silverNumber, a[0].bronzeNumber, a[0].sum); //将奖牌数最少的国家写到文件now2.txt中
 	fclose(max); //关闭文件
@@ -73,6 +80,11 @@ int main()
 	}
 
 	FILE *wfp = fopen("D:\\VS2015\\file_sorted.txt", "w");  //按照金牌奖牌数量进行升序排序并输出结果到 file_sorted.txt
+	if (wfp == NULL)
+	{
+		printf("Error: cannot open sorted output file for writing!\n");
+		return 1;
+	}
 	for (i = 0; i<8; i++)
 	{
 		fprintf(wfp, "%-12s%-8d%-8d%-8d%-8d\n", a[i].nation, a[i].goldNumber, a[i].silverNumber, a[i].bronzeNumber, a[i].sum);

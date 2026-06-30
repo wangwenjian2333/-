@@ -46,7 +46,8 @@ void getpasswd(Account* pa)
 	{
 		if (c == '\b')
 		{
-			pa->password[--i] = NULL;
+			if (i <= 0) continue;
+			pa->password[--i] = '\0';
 			printf("\b");
 			printf(" ");
 			printf("\b");
@@ -125,31 +126,51 @@ int init()
 {
 	FILE* fp = fopen("C:\\Users\\Administrator\\Desktop\\atm.account\\atm.txt", "r");
 	FILE* fp2=fopen("C:\\Users\\Administrator\\Desktop\\atm.account\\transation_record.txt", "r");
-	if ((fp == NULL)&&(fp2==NULL))
+	if (fp == NULL || fp2 == NULL)
 	{
+		if (fp != NULL) fclose(fp);
+		if (fp2 != NULL) fclose(fp2);
 		return 0;
 	}
 
-	else {
-				while (!feof(fp))//将文件里的数据写到结构体数组中
-				{
-					//申请一块内存空间，然后把地址赋值给指针newNodeP 
-					Account * newNodeP = (Account *)malloc(sizeof(Account));
-					fscanf(fp, "%s %s %s %s %s %f\n", newNodeP->name, newNodeP->username, newNodeP->password, newNodeP->idCard, newNodeP->phone, &newNodeP->money);
-
-					addNode(newNodeP);
-				}
-				while (!feof(fp2))
-				{
-					TR * newNodeTr=(TR *)malloc(sizeof(TR));
-					fscanf(fp2, "%s %ld %s %f %f\n", newNodeTr->username, &newNodeTr->timestamp, newNodeTr->type, &newNodeTr->amount,&newNodeTr->money);
-
-					addNodeTR(newNodeTr);
-				}
-				return 1;
-				fclose(fp);
-				fclose(fp2);
+	while (!feof(fp))//将文件里的数据写到结构体数组中
+	{
+		//申请一块内存空间，然后把地址赋值给指针newNodeP 
+		Account * newNodeP = (Account *)malloc(sizeof(Account));
+		if (newNodeP == NULL)
+		{
+			printf("Memory allocation failed!\n");
+			fclose(fp);
+			fclose(fp2);
+			return 0;
 		}
+		if (fscanf(fp, "%s %s %s %s %s %f", newNodeP->name, newNodeP->username, newNodeP->password, newNodeP->idCard, newNodeP->phone, &newNodeP->money) != 6)
+		{
+			free(newNodeP);
+			break;
+		}
+		addNode(newNodeP);
+	}
+	while (!feof(fp2))
+	{
+		TR * newNodeTr=(TR *)malloc(sizeof(TR));
+		if (newNodeTr == NULL)
+		{
+			printf("Memory allocation failed!\n");
+			fclose(fp);
+			fclose(fp2);
+			return 0;
+		}
+		if (fscanf(fp2, "%s %ld %s %f %f", newNodeTr->username, &newNodeTr->timestamp, newNodeTr->type, &newNodeTr->amount, &newNodeTr->money) != 5)
+		{
+			free(newNodeTr);
+			break;
+		}
+		addNodeTR(newNodeTr);
+	}
+	fclose(fp);
+	fclose(fp2);
+	return 1;
 }
 
 
@@ -191,6 +212,11 @@ void printLinkedList()//输出链表里的数据
 void exitFunction()//将链表里的数据写到atm.txt文件中
 {
 	FILE* fp = fopen("C:\\Users\\Administrator\\Desktop\\atm.account\\atm.txt", "w");
+	if (fp == NULL)
+	{
+		printf("Error: cannot open account file for writing!\n");
+		return;
+	}
 	Account * curP = head;
 	while (curP != NULL)
 	{
@@ -203,6 +229,11 @@ void exitFunction()//将链表里的数据写到atm.txt文件中
 void saveTransactionRecord()//交易记录存储到文件transation_record.txt中
 {
 	FILE* fP = fopen("C:\\Users\\Administrator\\Desktop\\atm.account\\transation_record.txt", "w");
+	if (fP == NULL)
+	{
+		printf("Error: cannot open transaction record file for writing!\n");
+		return;
+	}
 	TR* curP = trHead;
 	while (curP != NULL)
 	{
@@ -217,6 +248,11 @@ void saveTransactionRecord()//交易记录存储到文件transation_record.txt中
 void signUp()//开户
 {
 	Account * newNodeP = (Account *)malloc(sizeof(Account));
+	if (newNodeP == NULL)
+	{
+		printf("Memory allocation failed!\n");
+		return;
+	}
 		if (Y)
 		{
 			printf("请输入姓名:\n");
@@ -339,6 +375,11 @@ void saveMoney()//存款函数
 			printf("请输入存钱金额：");
 			scanf("%f", &money);
 			getchar();
+			if (money <= 0)
+			{
+				printf("金额必须大于0！\n");
+				return;
+			}
 			curAccount->money += money;
 			printf("存款成功！\n");
 		}
@@ -348,6 +389,11 @@ void saveMoney()//存款函数
 			
 			scanf("%f", &money);
 			getchar();
+			if (money <= 0)
+			{
+				printf("Amount must be greater than 0!\n");
+				return;
+			}
 			curAccount->money += money;
 			printf("Deposit successfully！\n");
 		}
@@ -356,6 +402,11 @@ void saveMoney()//存款函数
 		exitFunction();//保存数据（Account）
 
 		TR *newNode = (TR *)malloc(sizeof(TR));
+		if (newNode == NULL)
+		{
+			printf("Memory allocation failed!\n");
+			return;
+		}
 
 		char t[20] = { "存款/收入" };
 
@@ -385,6 +436,19 @@ void drawMoney()//取款函数
 	scanf("%f", &money);
 	getchar();
 
+	if (money <= 0)
+	{
+		if (Y)
+		{
+			printf("---金额必须大于0！---");
+		}
+		else
+		{
+			printf("---Amount must be greater than 0!---");
+		}
+		return;
+	}
+
 	if (money>curAccount->money)
 	{
 		if (Y)
@@ -412,6 +476,11 @@ void drawMoney()//取款函数
 		exitFunction();   //保存数据（Account）
 
 		TR *newNode = (TR *)malloc(sizeof(TR));
+		if (newNode == NULL)
+		{
+			printf("Memory allocation failed!\n");
+			return;
+		}
 		char t[20] = { "取款/支出" };
 		strcpy(newNode->username, curAccount->username);
 		strcpy(newNode->type, t);          //记录交易类型
@@ -516,6 +585,11 @@ void transfer()
 				exitFunction();//保存数据（Account）
 
 				TR *newNode = (TR *)malloc(sizeof(TR));
+				if (newNode == NULL)
+				{
+					printf("Memory allocation failed!\n");
+					return;
+				}
 
 				char t[20] = { "转账/转入" };
 
@@ -528,6 +602,11 @@ void transfer()
 				addNodeTR(newNode);     //链表连接（TR）
 
 				TR *newNode1 = (TR *)malloc(sizeof(TR));
+				if (newNode1 == NULL)
+				{
+					printf("Memory allocation failed!\n");
+					return;
+				}
 				char other[20] = { "转账/转出" };
 
 				strcpy(newNode1->username, otherAccont->username);
@@ -715,7 +794,7 @@ int main()
 				saveTransactionRecord();
 				exitFunction();
 				system("pause");
-				exit(NULL);
+				exit(0);
 			}
 		}
 	}

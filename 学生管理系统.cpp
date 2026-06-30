@@ -18,6 +18,11 @@ struct student* create()            //输入函数
 	struct student* pNew, *pEnd;   //pNew指向新创建的结点，pEnd指向原来的尾结点
 	iCount = 0;                    //初始化链表长度
 	pEnd = pNew = (struct student*)malloc(sizeof(struct student));//动态分配一块内存空间
+	if (pNew == NULL)
+	{
+		printf("Memory allocation failed!\n");
+		return NULL;
+	}
 
 	printf("请输入学生姓名:");      //输入学生信息
 	scanf("%s", &pNew->Name);
@@ -41,6 +46,11 @@ struct student* create()            //输入函数
 	{
 		iCount++;                       //结点数加1
 		pNew = (struct student*)malloc(sizeof(struct student));//动态分配一块内存空间
+		if (pNew == NULL)
+		{
+			printf("Memory allocation failed!\n");
+			return pHead;
+		}
 		printf("请输入学生姓名:");      //输入学生信息
 		scanf("%s", &pNew->Name);
 		getchar();
@@ -83,6 +93,11 @@ void Print(struct student* pHead)  //输出函数
 
 void _delete(struct student* pHead)     //删除函数
 {
+	if (pHead == NULL)
+	{
+		printf("---链表为空，无法删除---\n");
+		return;
+	}
 	int id,r=1,i;
 	struct student *pTemp;           //临时指针
 	struct student *pPre;            //表示要删除结点前的结点
@@ -91,9 +106,8 @@ void _delete(struct student* pHead)     //删除函数
 	printf("请输入要删除学号");
 	scanf("%d", &id);
 	getchar();
-	while (1)
+	while (pTemp != NULL)
 	{
-		
 		if ( pTemp->stuID!=id)
 		{
 			r++;
@@ -104,7 +118,11 @@ void _delete(struct student* pHead)     //删除函数
 		}
 		printf("%d\n", r);
 		pTemp = pTemp->next;
-		
+	}
+	if (pTemp == NULL)
+	{
+		printf("---未找到该学号---\n");
+		return;
 	}
 	for (i = 1; i < r; i++)
 	{
@@ -119,12 +137,17 @@ void _delete(struct student* pHead)     //删除函数
 
 void find(struct student* pHead)     //信息查询
 {
+	if (pHead == NULL)
+	{
+		printf("---链表为空，无法查询---\n");
+		return;
+	}
 	int _id,j=0;
 	struct student *pTemp;           //临时指针
 	pTemp = pHead;
 	printf("请输入你要查询的学生学号：");
 	scanf("%d", &_id);
-	while (pTemp->stuID != NULL)
+	while (pTemp != NULL)
 	{
 		if (pTemp->stuID == _id)
 		{
@@ -132,22 +155,18 @@ void find(struct student* pHead)     //信息查询
 			j++;  
 			break;
 		}
-		else if (j == 0)
-		{
-			printf("---没有查询到信息---\n\n"); break;
-		}
-		
 		pTemp = pTemp->next;
 	}
-	
-
-
+	if (j == 0)
+	{
+		printf("---没有查询到信息---\n\n");
+	}
 }
 
 int main()
 {
 	int b;
-	struct student* pHead;
+	struct student* pHead = NULL;
 	while(1)
 	{
 		printf("删除信息输入 1\n");
@@ -159,10 +178,37 @@ int main()
 
 		switch (b)
 		{
-		case 1:_delete(pHead);   break;     //删除
+		case 1:
+			if (pHead == NULL)
+			{
+				printf("---请先添加学生信息---\n");
+			}
+			else
+			{
+				_delete(pHead);
+			}
+			break;     //删除
 		case 2:pHead = create(); break;     //添加
-		case 3:Print(pHead);     break;     //输出
-		case 4:find(pHead);      break;     //查询
+		case 3:
+			if (pHead == NULL)
+			{
+				printf("---请先添加学生信息---\n");
+			}
+			else
+			{
+				Print(pHead);
+			}
+			break;     //输出
+		case 4:
+			if (pHead == NULL)
+			{
+				printf("---请先添加学生信息---\n");
+			}
+			else
+			{
+				find(pHead);
+			}
+			break;     //查询
 
 		}
 	}
