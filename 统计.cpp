@@ -6,11 +6,11 @@ void main()
 	char b[100];
 	char *p=a;
 	int c=0;
-	printf("ÇëÊäÈë×Ö·û´®:");
+	printf("è¯·è¾“å…¥å­—ç¬¦ä¸²:");
 	gets(a);
 	strlwr(a);
 	printf("\n");
-	printf("ÇëÊäÈëÄãÏëÒª²éÕÒµÄÄÚÈİ:");
+	printf("è¯·è¾“å…¥ä½ æƒ³è¦æŸ¥æ‰¾çš„å†…å®¹:");
 	gets(b);
 	printf("\n");
 	while((p=strstr(p,b))!=NULL)
@@ -18,5 +18,5 @@ void main()
         c++;
 		p++;
 	}
-	printf("²éÕÒÄÚÈİµÄ¸öÊıÎª:%d\n",c);
+	printf("æŸ¥æ‰¾å†…å®¹çš„ä¸ªæ•°ä¸º:%d\n",c);
  }

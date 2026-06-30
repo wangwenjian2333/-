@@ -3,29 +3,24 @@
 #include<string.h>
 #include<time.h>
 #include<conio.h>
+#include "shared_utils.h"
+
 int Y;
 int language()
 {
 	int m;
 	scanf("%d",&m);
 	getchar();
-	if (m)
-	{
-		return 1;
-	}
-	else
-	{
-		return 0;
-	}
-
+	return m ? 1 : 0;
 }
+
 struct Account
 {
-	char name[100];//ĞÕÃû
-	char username[100];//ÕË»§
-	char password[100];//ÃÜÂë
-	char idCard[100];//Éí·İÖ¤
-	char phone[100];//µç»°ºÅÂë
+	char name[100];//å§“å
+	char username[100];//è´¦æˆ·
+	char password[100];//å¯†ç 
+	char idCard[100];//èº«ä»½è¯
+	char phone[100];//ç”µè¯å·ç 
 	float money;
 
 	struct Account *next;
@@ -36,67 +31,18 @@ typedef struct Account Account;
 Account *head = NULL;
 Account *tail = NULL;
 
-void getpasswd(Account* pa)
+void addNode(Account *node)
 {
-	
-
-	char c;
-	int i = 0;
-	while ((c = getch()) != '\r')
-	{
-		if (c == '\b')
-		{
-			pa->password[--i] = NULL;
-			printf("\b");
-			printf(" ");
-			printf("\b");
-			
-		}
-		else
-		{
-			pa->password[i] = c;
-			putchar('*');
-			i++;
-		}
-		
-		
-	}
-		pa->password[i]='\0';
-		if (Y)
-		{
-			printf("\n---ÊäÈë³É¹¦£¬»Ø³µ¼ÌĞø---");
-		}
-		else
-		{
-			printf("\n---Enter successfully, press Enter to continue---");
-		}
-	return;
-
+	LINKED_LIST_APPEND(head, tail, node);
 }
 
-void addNode(Account *node)//AccountÁ´±íµÄÁ¬½Ó
-{
-	node->next = NULL;
-	if (head == NULL)
-	{
-		head = node;
-		tail = node;
-	}
-	else
-	{
-		tail->next = node;
-		tail = node;
-	}
-}
-
-
-struct TransactionRecord   //½»Ò×¼ÇÂ¼
+struct TransactionRecord   //äº¤æ˜“è®°å½•
 {
 	char username[100];
-	time_t timestamp;//Ê±¼ä´Á 
-	char type[20];//½»Ò×ÀàĞÍ
-	float amount;//Êı¶î 
-	float money;//µ±Ç°Óà¶î
+	time_t timestamp;//æ—¶é—´æˆ³
+	char type[20];//äº¤æ˜“ç±»å‹
+	float amount;//æ•°é¢
+	float money;//å½“å‰ä½™é¢
 
 	struct TransactionRecord * next;
 };
@@ -105,21 +51,55 @@ typedef struct TransactionRecord TR;
 TR * trHead = NULL;
 TR * trTail = NULL;
 
-void addNodeTR(TR *oNode)//TRÁ´±íµÄÁ¬½Ó
+void addNodeTR(TR *oNode)
 {
-	oNode->next = NULL;
-	if (trHead == NULL)
-	{
-		trHead = oNode;
-		trTail = oNode;
-	}
-	else
-	{
-		trTail->next = oNode;
-		trTail = oNode;
-	}
+	LINKED_LIST_APPEND(trHead, trTail, oNode);
 }
 
+void recordTransaction(const char *username, const char *type, float amount, float balance)
+{
+	TR *newNode = (TR *)malloc(sizeof(TR));
+	strcpy(newNode->username, username);
+	strcpy(newNode->type, type);
+	newNode->amount = amount;
+	newNode->timestamp = time(NULL);
+	newNode->money = balance;
+	addNodeTR(newNode);
+}
+
+Account *findAccountByUsername(const char *username)
+{
+	Account *curP = head;
+	while (curP != NULL)
+	{
+		if (strcmp(curP->username, username) == 0)
+			return curP;
+		curP = curP->next;
+	}
+	return NULL;
+}
+
+void getpasswd(Account* pa)
+{
+	char c;
+	int i = 0;
+	while ((c = getch()) != '\r')
+	{
+		if (c == '\b')
+		{
+			pa->password[--i] = NULL;
+			printf("\b \b");
+		}
+		else
+		{
+			pa->password[i] = c;
+			putchar('*');
+			i++;
+		}
+	}
+	pa->password[i]='\0';
+	bilingual_msg(Y, "\n---è¾“å…¥æˆåŠŸï¼Œå›è½¦ç»§ç»­---", "\n---Enter successfully, press Enter to continue---");
+}
 
 int init()
 {
@@ -131,9 +111,8 @@ int init()
 	}
 
 	else {
-				while (!feof(fp))//½«ÎÄ¼şÀïµÄÊı¾İĞ´µ½½á¹¹ÌåÊı×éÖĞ
+				while (!feof(fp))//å°†æ–‡ä»¶é‡Œçš„æ•°æ®å†™åˆ°ç»“æ„ä½“æ•°ç»„ä¸­
 				{
-					//ÉêÇëÒ»¿éÄÚ´æ¿Õ¼ä£¬È»ºó°ÑµØÖ·¸³Öµ¸øÖ¸ÕënewNodeP 
 					Account * newNodeP = (Account *)malloc(sizeof(Account));
 					fscanf(fp, "%s %s %s %s %s %f\n", newNodeP->name, newNodeP->username, newNodeP->password, newNodeP->idCard, newNodeP->phone, &newNodeP->money);
 
@@ -146,49 +125,40 @@ int init()
 
 					addNodeTR(newNodeTr);
 				}
-				return 1;
 				fclose(fp);
 				fclose(fp2);
+				return 1;
 		}
 }
 
 
-void printLinkedList()//Êä³öÁ´±íÀïµÄÊı¾İ
+void printLinkedList()//è¾“å‡ºé“¾è¡¨é‡Œçš„æ•°æ®
 {
 	Account *curP = head;
 	TR* curP1 = trHead;
 	while (curP != NULL)
 	{
-			if (Y)
-			{
-			printf("ĞÕÃû:%-10sÕËºÅ:%-10sÃÜÂë:%-10sÉí·İÖ¤:%-25sµç»°:%-12sÓà¶î:%f\n"
-			, curP->name, curP->username, curP->password, curP->idCard, curP->phone, curP->money);
-			}
-			else
-			{
+		if (Y)
+			printf("å§“å:%-10sè´¦å·:%-10så¯†ç :%-10sèº«ä»½è¯:%-25sç”µè¯:%-12sä½™é¢:%f\n"
+				, curP->name, curP->username, curP->password, curP->idCard, curP->phone, curP->money);
+		else
 			printf("name:%-10s ID:%-10s password:%-10s identity card:%-25s phone:%-12s balance:%f\n"
-			, curP->name, curP->username, curP->password, curP->idCard, curP->phone, curP->money);
-			}
-			
-		
+				, curP->name, curP->username, curP->password, curP->idCard, curP->phone, curP->money);
+
 		curP = curP->next;
 	}
 	while (curP1 != NULL)
 	{
 		if (Y)
-		{
-			printf("ÕËºÅ£º%s\tÊ±¼ä£º%ld\t½»Ò×ÀàĞÍ£º%s\t½»Ò×½ğ¶î£º%f\tÊ£Óà½ğ¶î£º%f\n", curP1->username, curP1->timestamp, curP1->type, curP1->amount,curP1->money);
-		}
+			printf("è´¦å·ï¼š%s\tæ—¶é—´ï¼š%ld\täº¤æ˜“ç±»å‹ï¼š%s\täº¤æ˜“é‡‘é¢ï¼š%f\tå‰©ä½™é‡‘é¢ï¼š%f\n", curP1->username, curP1->timestamp, curP1->type, curP1->amount,curP1->money);
 		else
-		{
-			printf("ID£º%s\t time£º%ld\t trade type£º%s\t transaction amount£º%f\t balance£º%f\n", curP1->username, curP1->timestamp, curP1->type, curP1->amount,curP1->money);
-		}
+			printf("IDï¼š%s\t timeï¼š%ld\t trade typeï¼š%s\t transaction amountï¼š%f\t balanceï¼š%f\n", curP1->username, curP1->timestamp, curP1->type, curP1->amount,curP1->money);
 
 		curP1 = curP1->next;
 	}
 }
 
-void exitFunction()//½«Á´±íÀïµÄÊı¾İĞ´µ½atm.txtÎÄ¼şÖĞ
+void exitFunction()//å°†é“¾è¡¨é‡Œçš„æ•°æ®å†™åˆ°atm.txtæ–‡ä»¶ä¸­
 {
 	FILE* fp = fopen("C:\\Users\\Administrator\\Desktop\\atm.account\\atm.txt", "w");
 	Account * curP = head;
@@ -200,7 +170,7 @@ void exitFunction()//½«Á´±íÀïµÄÊı¾İĞ´µ½atm.txtÎÄ¼şÖĞ
 	fclose(fp);
 }
 
-void saveTransactionRecord()//½»Ò×¼ÇÂ¼´æ´¢µ½ÎÄ¼ştransation_record.txtÖĞ
+void saveTransactionRecord()//äº¤æ˜“è®°å½•å­˜å‚¨åˆ°æ–‡ä»¶transation_record.txtä¸­
 {
 	FILE* fP = fopen("C:\\Users\\Administrator\\Desktop\\atm.account\\transation_record.txt", "w");
 	TR* curP = trHead;
@@ -214,113 +184,60 @@ void saveTransactionRecord()//½»Ò×¼ÇÂ¼´æ´¢µ½ÎÄ¼ştransation_record.txtÖĞ
 
 
 
-void signUp()//¿ª»§
+void signUp()//å¼€æˆ·
 {
 	Account * newNodeP = (Account *)malloc(sizeof(Account));
-		if (Y)
-		{
-			printf("ÇëÊäÈëĞÕÃû:\n");
-			scanf("%s", newNodeP->name);
 
-			printf("ÇëÊäÈëÕÊºÅ:\n");
-			scanf("%s", newNodeP->username);
+	bilingual_msg(Y, "è¯·è¾“å…¥å§“å:\n", "Please enter your name:\n");
+	scanf("%s", newNodeP->name);
 
-			printf("ÇëÊäÈëÃÜÂë:\n");
-			scanf("%s", newNodeP->password);
+	bilingual_msg(Y, "è¯·è¾“å…¥å¸å·:\n", "Please enter the account number:\n");
+	scanf("%s", newNodeP->username);
 
-			printf("ÇëÊäÈëÉí·İÖ¤ºÅÂë:\n");
-			scanf("%s", newNodeP->idCard);
+	bilingual_msg(Y, "è¯·è¾“å…¥å¯†ç :\n", "enter your PIN:\n");
+	scanf("%s", newNodeP->password);
 
-			printf("ÇëÊäÈëµç»°ºÅÂë:\n");
-			scanf("%s", newNodeP->phone);
-			getchar();
+	bilingual_msg(Y, "è¯·è¾“å…¥èº«ä»½è¯å·ç :\n", "please enter your ID number:\n");
+	scanf("%s", newNodeP->idCard);
 
-			newNodeP->money = 0.0f;
+	bilingual_msg(Y, "è¯·è¾“å…¥ç”µè¯å·ç :\n", "Please enter your phone number:\n");
+	scanf("%s", newNodeP->phone);
+	getchar();
 
-			addNode(newNodeP);
+	newNodeP->money = 0.0f;
+	addNode(newNodeP);
 
-			printf("´´½¨³É¹¦£¡\n");
-		}
-		else
-		{
-			printf("Please enter your name:\n");
-			scanf("%s", newNodeP->name);
+	bilingual_msg(Y, "åˆ›å»ºæˆåŠŸï¼\n", "for user adminï¼\n");
 
-			printf("Please enter the account number:\n");
-			scanf("%s", newNodeP->username);
-
-			printf("enter your PIN:\n");
-			scanf("%s", newNodeP->password);
-
-			printf("please enter your ID number:\n");
-			scanf("%s", newNodeP->idCard);
-
-			printf("Please enter your phone number:\n");
-			scanf("%s", newNodeP->phone);
-			getchar();
-
-			newNodeP->money = 0.0f;
-
-			addNode(newNodeP);
-
-			printf("for user admin£¡\n");
-		}
-	
 	system("pause");
 }
-Account * curAccount = NULL;//Ö¸Ïòµ±Ç°µÇÂ¼ÕË»§µÄÖ¸Õë 
-int findAccount(Account a)//ÅĞ¶ÏµÇÂ½ÕË»§ÊÇ·ñ´æÔÚ
+Account * curAccount = NULL;//æŒ‡å‘å½“å‰ç™»å½•è´¦æˆ·çš„æŒ‡é’ˆ
+int findAccount(Account a)//åˆ¤æ–­ç™»é™†è´¦æˆ·æ˜¯å¦å­˜åœ¨
 {
-	Account *curP = head;
-	while (curP != NULL)
+	Account *found = findAccountByUsername(a.username);
+	if (found != NULL && strcmp(found->password, a.password) == 0)
 	{
-		if ((strcmp(curP->username, a.username) == 0) && (strcmp(curP->password, a.password) == 0))
-		{
-			curAccount = curP;
-			return 1;
-		}
-		curP = curP->next;
+		curAccount = found;
+		return 1;
 	}
 	return 0;
 }
 
-void updatePassword()//ÃÜÂëĞŞ¸Äº¯Êı
+void updatePassword()//å¯†ç ä¿®æ”¹å‡½æ•°
 {
-		if (Y)
-		{
-			printf("ÇëÊäÈë¾ÉÃÜÂë:\n");
-			char oldPassword[100] = { '\0' };
-			scanf("%s", oldPassword);
-			if (strcmp(oldPassword, curAccount->password) == 0)
-			{
-				//ÈÃÆäĞŞ¸Ä 
-				printf("ÇëÊäÈëĞÂÃÜÂë£º\n");
-				scanf("%s", curAccount->password);
-				printf("ĞŞ¸Ä³É¹¦£¡\n");
-			}
-			else
-			{
-				printf("¾ÉÃÜÂëÊäÈë´íÎó£¬¾Ü¾øĞŞ¸Ä£¡\n");
-			}
-		}
-		else
-		{
-			printf("Please importation of old passwords:\n");
-			char oldPassword[100] = { '\0' };
-			scanf("%s", oldPassword);
-			if (strcmp(oldPassword, curAccount->password) == 0)
-			{
-				//ÈÃÆäĞŞ¸Ä 
-				printf("please enter new password£º\n");
-				scanf("%s", curAccount->password);
-				printf("modify successfully£¡\n");
-			}
-			else
-			{
-				printf("The old password is incorrect and cannot be changed£¡\n");
-			}
-		}
-	
+	bilingual_msg(Y, "è¯·è¾“å…¥æ—§å¯†ç :\n", "Please importation of old passwords:\n");
+	char oldPassword[100] = { '\0' };
+	scanf("%s", oldPassword);
+	if (strcmp(oldPassword, curAccount->password) == 0)
+	{
+		bilingual_msg(Y, "è¯·è¾“å…¥æ–°å¯†ç ï¼š\n", "please enter new passwordï¼š\n");
+		scanf("%s", curAccount->password);
+		bilingual_msg(Y, "ä¿®æ”¹æˆåŠŸï¼\n", "modify successfullyï¼\n");
+	}
+	else
+	{
+		bilingual_msg(Y, "æ—§å¯†ç è¾“å…¥é”™è¯¯ï¼Œæ‹’ç»ä¿®æ”¹ï¼\n", "The old password is incorrect and cannot be changedï¼\n");
+	}
 }
 
 void homePage()
@@ -331,213 +248,87 @@ void homePage()
 
 
 
-void saveMoney()//´æ¿îº¯Êı
+void saveMoney()//å­˜æ¬¾å‡½æ•°
 {
-		float money;
-		if (Y)
-		{
-			printf("ÇëÊäÈë´æÇ®½ğ¶î£º");
-			scanf("%f", &money);
-			getchar();
-			curAccount->money += money;
-			printf("´æ¿î³É¹¦£¡\n");
-		}
-		else
-		{
-			printf("Please enter the deposit amount£º");
-			
-			scanf("%f", &money);
-			getchar();
-			curAccount->money += money;
-			printf("Deposit successfully£¡\n");
-		}
-	
+	float money;
+	bilingual_msg(Y, "è¯·è¾“å…¥å­˜é’±é‡‘é¢ï¼š", "Please enter the deposit amountï¼š");
+	scanf("%f", &money);
+	getchar();
+	curAccount->money += money;
+	bilingual_msg(Y, "å­˜æ¬¾æˆåŠŸï¼\n", "Deposit successfullyï¼\n");
 
-		exitFunction();//±£´æÊı¾İ£¨Account£©
-
-		TR *newNode = (TR *)malloc(sizeof(TR));
-
-		char t[20] = { "´æ¿î/ÊÕÈë" };
-
-		strcpy(newNode->username, curAccount->username);
-		strcpy(newNode->type, t);        //¼ÇÂ¼½»Ò×ÀàĞÍ
-		newNode->amount = money;         //¼ÇÂ¼½»Ò×½ğ¶î
-		newNode->timestamp = time(NULL); //¼ÇÂ¼µ±Ç°Ê±¼ä´Á
-		newNode->money=curAccount->money;//±£´æµ±Ç°Óà¶î
-
-		addNodeTR(newNode);     //Á´±íÁ¬½Ó£¨TR£©
-		saveTransactionRecord();//±£´æÊı¾İ£¨TR£©
-	
+	exitFunction();//ä¿å­˜æ•°æ®ï¼ˆAccountï¼‰
+	recordTransaction(curAccount->username, "å­˜æ¬¾/æ”¶å…¥", money, curAccount->money);
+	saveTransactionRecord();//ä¿å­˜æ•°æ®ï¼ˆTRï¼‰
 }
 
-void drawMoney()//È¡¿îº¯Êı
+void drawMoney()//å–æ¬¾å‡½æ•°
 {
-	if (Y)
-	{
-		printf("ÇëÊäÈëÈ¡¿î½ğ¶î:");
-	}
-	else
-	{
-		printf("Please enter the withdrawal amount:");
-	}
-	
+	bilingual_msg(Y, "è¯·è¾“å…¥å–æ¬¾é‡‘é¢:", "Please enter the withdrawal amount:");
+
 	float money;
 	scanf("%f", &money);
 	getchar();
 
 	if (money>curAccount->money)
 	{
-		if (Y)
-		{
-			printf("---½ğ¶î²»×ã£¡---");
-		}
-		else
-		{
-			printf("---insufficient fund£¡---");
-		}
-		
+		bilingual_msg(Y, "---é‡‘é¢ä¸è¶³ï¼---", "---insufficient fundï¼---");
 	}
 	else
 	{
 		curAccount->money = curAccount->money - money;
-		if (Y)
-		{
-			printf("---È¡¿î³É¹¦£¡---\n");
-		}
-		else
-		{
-			printf("---Withdrawals success£¡---\n");
-		}
+		bilingual_msg(Y, "---å–æ¬¾æˆåŠŸï¼---\n", "---Withdrawals successï¼---\n");
 
-		exitFunction();   //±£´æÊı¾İ£¨Account£©
-
-		TR *newNode = (TR *)malloc(sizeof(TR));
-		char t[20] = { "È¡¿î/Ö§³ö" };
-		strcpy(newNode->username, curAccount->username);
-		strcpy(newNode->type, t);          //¼ÇÂ¼½»Ò×ÀàĞÍ
-		newNode->amount = money;           //¼ÇÂ¼½»Ò×½ğ¶î
-		newNode->timestamp = time(NULL);   //¼ÇÂ¼µ±Ç°Ê±¼ä´Á
-		newNode->money=curAccount->money;  //±£´æµ±Ç°Óà¶î
-
-		addNodeTR(newNode);     //Á´±íÁ¬½Ó£¨TR£©
-		saveTransactionRecord();//±£´æÊı¾İ£¨TR£©
-		return;
-		
+		exitFunction();   //ä¿å­˜æ•°æ®ï¼ˆAccountï¼‰
+		recordTransaction(curAccount->username, "å–æ¬¾/æ”¯å‡º", money, curAccount->money);
+		saveTransactionRecord();//ä¿å­˜æ•°æ®ï¼ˆTRï¼‰
 	}
 }
 
 Account * findOtherAccount(char otherUsername[])
 {
-	Account * curp = head;
-	while (curp != NULL)
-	{
-		if (strcmp(curp->username, otherUsername) == 0)
-		{
-			return curp;
-		}
-		curp = curp->next;
-	}
-	return NULL;
+	return findAccountByUsername(otherUsername);
 }
 
 
 void transfer()
 {
-	if (Y)
-	{
-		printf("ÇëÊäÈë¶Ô·½ÕË»§£º");
-	}
-	else
-	{
-		printf("Please enter your account£º");
-	}
+	bilingual_msg(Y, "è¯·è¾“å…¥å¯¹æ–¹è´¦æˆ·ï¼š", "Please enter your accountï¼š");
 	char otherUsername[100];
 	scanf("%s", otherUsername);
 	Account * otherAccont = findOtherAccount(otherUsername);
 	if (otherAccont == NULL)
 	{
-		if (Y)
-		{
-			printf("ÕË»§²»´æÔÚ£¡\n");
-		}
-		else
-		{
-			printf("Account does not exist£¡\n");
-		}
-		
+		bilingual_msg(Y, "è´¦æˆ·ä¸å­˜åœ¨ï¼\n", "Account does not existï¼\n");
 	}
 	else
 	{
 		while(1)
 		{
-			if (Y)
-			{
-				printf("ÇëÊäÈë×ªÕË½ğ¶î£º");
-			}
-			else
-			{
-				printf("Please enter the transfer amount£º");
-			}
-			
+			bilingual_msg(Y, "è¯·è¾“å…¥è½¬è´¦é‡‘é¢ï¼š", "Please enter the transfer amountï¼š");
+
 			int money;
 			scanf("%d", &money);
 			getchar();
 
 			if(money>curAccount->money)
 			{
-				if (Y)
-				{
-				printf("µ±Ç°ÕË»§Óà¶î²»×ã£¡\n");
-				}
-				else
-				{
-				printf("The current account balance is insufficient£¡\n");
-				}
+				bilingual_msg(Y, "å½“å‰è´¦æˆ·ä½™é¢ä¸è¶³ï¼\n", "The current account balance is insufficientï¼\n");
 			}
 			else
 			{
-		
-				//µ±Ç°ÕË»§Óà¶î±ä»¯£º¼õÉÙ 
+
+				//å½“å‰è´¦æˆ·ä½™é¢å˜åŒ–ï¼šå‡å°‘
 				curAccount->money = curAccount->money - money;
-				//¶Ô·½ÕË»§Óà¶î±ä»¯£ºÔö¼Ó
+				//å¯¹æ–¹è´¦æˆ·ä½™é¢å˜åŒ–ï¼šå¢åŠ 
 				otherAccont->money = otherAccont->money + money;
 
+				bilingual_msg(Y, "è½¬è´¦æˆåŠŸï¼\n", "Transfer successï¼\n");
 
-				if (Y)
-				{
-					printf("×ªÕË³É¹¦£¡\n");
-				}
-				else
-				{
-					printf("Transfer success£¡\n");
-				}
-				
-
-				exitFunction();//±£´æÊı¾İ£¨Account£©
-
-				TR *newNode = (TR *)malloc(sizeof(TR));
-
-				char t[20] = { "×ªÕË/×ªÈë" };
-
-				strcpy(newNode->username, curAccount->username);
-				strcpy(newNode->type, t);        //¼ÇÂ¼½»Ò×ÀàĞÍ
-				newNode->amount = money;         //¼ÇÂ¼½»Ò×½ğ¶î
-				newNode->timestamp = time(NULL); //¼ÇÂ¼µ±Ç°Ê±¼ä´Á
-				newNode->money = curAccount->money;//±£´æµ±Ç°Óà¶î
-
-				addNodeTR(newNode);     //Á´±íÁ¬½Ó£¨TR£©
-
-				TR *newNode1 = (TR *)malloc(sizeof(TR));
-				char other[20] = { "×ªÕË/×ª³ö" };
-
-				strcpy(newNode1->username, otherAccont->username);
-				strcpy(newNode1->type, other);        //¼ÇÂ¼½»Ò×ÀàĞÍ
-				newNode1->amount = money;             //¼ÇÂ¼½»Ò×½ğ¶î
-				newNode1->timestamp = time(NULL);     //¼ÇÂ¼µ±Ç°Ê±¼ä´Á
-				newNode1->money = otherAccont->money; //±£´æµ±Ç°Óà¶î
-
-				addNodeTR(newNode1);     //Á´±íÁ¬½Ó£¨TR£©
-				saveTransactionRecord();//±£´æÊı¾İ£¨TR£©
+				exitFunction();//ä¿å­˜æ•°æ®ï¼ˆAccountï¼‰
+				recordTransaction(curAccount->username, "è½¬è´¦/è½¬å…¥", money, curAccount->money);
+				recordTransaction(otherAccont->username, "è½¬è´¦/è½¬å‡º", money, otherAccont->money);
+				saveTransactionRecord();//ä¿å­˜æ•°æ®ï¼ˆTRï¼‰
 				break;
 			}
 		}
@@ -549,33 +340,19 @@ void transfer()
 
 
 
-void signIn() //µÇÂ¼º¯Êı
+void signIn() //ç™»å½•å‡½æ•°
 {
 	for (int i = 0; i<3;i++)
 	{
 
 		Account a;
-		if (Y)
-		{
-			printf("---»¶Ó­µÇÂ¼---\n");
-			printf("ÇëÊäÈëÕËºÅ£º");
-			scanf("%s", a.username);
-			getchar();
+		bilingual_msg(Y, "---æ¬¢è¿ç™»å½•---\n", "---Welcome to Log on---\n");
+		bilingual_msg(Y, "è¯·è¾“å…¥è´¦å·ï¼š", "Please enter mail account usernameï¼š");
+		scanf("%s", a.username);
+		getchar();
 
-			printf("ÇëÊäÈëÃÜÂë£º");
-		}
-		else
-		{
-			printf("---Welcome to Log on---\n");
-			printf("Please enter mail account username£º");
-			scanf("%s", a.username);
-			getchar();
+		bilingual_msg(Y, "è¯·è¾“å…¥å¯†ç ï¼š", "enter your PINï¼š");
 
-			printf("enter your PIN£º");
-		}
-		
-		//scanf("%s", a.password);
-		
 		getpasswd(&a);
 		getchar();
 		while (1)
@@ -584,41 +361,41 @@ void signIn() //µÇÂ¼º¯Êı
 			{
 				if (Y)
 				{
-				printf("-----»¶Ó­µÇÂ¼£¡-----\n");
-				printf("---¡¾1¡¿ĞŞ¸ÄÃÜÂë---\n");
-				printf("---¡¾2¡¿ĞèÒªÈ¡¿î---\n");
-				printf("---¡¾3¡¿ĞèÒª´æ¿î---\n");
-				printf("---¡¾4¡¿ĞèÒª×ªÕË---\n");
-				printf("---¡¾5¡¿ÍË³öµÇÂ¼---\n");
+				printf("-----æ¬¢è¿ç™»å½•ï¼-----\n");
+				printf("---ã€1ã€‘ä¿®æ”¹å¯†ç ---\n");
+				printf("---ã€2ã€‘éœ€è¦å–æ¬¾---\n");
+				printf("---ã€3ã€‘éœ€è¦å­˜æ¬¾---\n");
+				printf("---ã€4ã€‘éœ€è¦è½¬è´¦---\n");
+				printf("---ã€5ã€‘é€€å‡ºç™»å½•---\n");
 				}
 				else
 				{
-				printf("---login successfully£¡---\n");
-				printf("---¡¾1¡¿change password---\n");
-				printf("---¡¾2¡¿Need to withdraw money---\n");
-				printf("---¡¾3¡¿liquid funds---\n");
-				printf("---¡¾4¡¿Need to transfer---\n");
-				printf("---¡¾5¡¿Logout---\n");
+				printf("---login successfullyï¼---\n");
+				printf("---ã€1ã€‘change password---\n");
+				printf("---ã€2ã€‘Need to withdraw money---\n");
+				printf("---ã€3ã€‘liquid funds---\n");
+				printf("---ã€4ã€‘Need to transfer---\n");
+				printf("---ã€5ã€‘Logout---\n");
 				}
-				
+
 				int iIint;
 				scanf("%d", &iIint);
 				getchar();
 				if (iIint == 1)
 				{
-					homePage();  //ĞŞ¸ÄÃÜÂë
+					homePage();  //ä¿®æ”¹å¯†ç 
 				}
 				else if (iIint == 2)
 				{
-					drawMoney(); //È¡¿î
+					drawMoney(); //å–æ¬¾
 				}
 				else if (iIint == 3)
 				{
-					saveMoney(); //´æ¿î
+					saveMoney(); //å­˜æ¬¾
 				}
 				else if (iIint == 4)
 				{
-					transfer();//×ªÕË
+					transfer();//è½¬è´¦
 				}
 				else if (iIint == 5)
 				{
@@ -627,18 +404,11 @@ void signIn() //µÇÂ¼º¯Êı
 			}
 			else
 			{
-				if (Y)
-				{
-					printf("---µÇÂ¼Ê§°Ü!---\n");
-				}
-				else
-				{
-					printf("---Logon failed!---\n");
-				}
+				bilingual_msg(Y, "---ç™»å½•å¤±è´¥!---\n", "---Logon failed!---\n");
 				break;
 			}
 		}
-		
+
 	}
 
 }
@@ -647,60 +417,46 @@ int main()
 {
 	system("color 5");
 	printf("------------------------------------------\n");
-	printf("------------------»¶Ó­Ê¹ÓÃ----------------\n");
+	printf("------------------æ¬¢è¿ä½¿ç”¨----------------\n");
 	printf("------------------------------------------\n");
-	printf("/////////////¡¾0¡¿Ó¢ÎÄ(English)///////////\n");
+	printf("/////////////ã€0ã€‘è‹±æ–‡(English)///////////\n");
 	printf("------------------------------------------\n");
-	printf("/////////////¡¾1¡¿ÖĞÎÄ(Chinese)///////////\n");
+	printf("/////////////ã€1ã€‘ä¸­æ–‡(Chinese)///////////\n");
 	printf("------------------------------------------\n");
 	Y=language();
 	system("cls");
 	int q = init();
-	if (Y)
+	if (q == 0)
 	{
-		if (q == 0)
-		{
-			system("color 12");
-			printf("----------¼ÓÔØÊ§°Ü£¡----------\n");
-		}
-		else
-		{
-			system("color 14");
-			printf("----------¼ÓÔØ³É¹¦£¡----------\n");
-		}
+		if (Y) system("color 12");
+		bilingual_msg(Y, "----------åŠ è½½å¤±è´¥ï¼----------\n", "---Load Failï¼---\n");
 	}
 	else
 	{
-		if (q == 0)
-		{
-			printf("---Load Fail£¡---\n");
-		}
-		else
-		{
-			printf("---onload Function£¡---\n");
-		}
+		if (Y) system("color 14");
+		bilingual_msg(Y, "----------åŠ è½½æˆåŠŸï¼----------\n", "---onload Functionï¼---\n");
 	}
-	
+
 	char c;
 	while (1)
 	{
 		if (Y)
 		{
 			printf("\n");
-			printf("------<ÇëÑ¡Ôñ°ìÀíÒµÎñ>------\n");
+			printf("------<è¯·é€‰æ‹©åŠç†ä¸šåŠ¡>------\n");
 			printf("\n");
-			printf("---------¡¾1¡¿¿ª»§---------\n");
-			printf("---------¡¾2¡¿µÇÂ¼---------\n");
-			printf("---------¡¾3¡¿ÍË³ö---------\n");
+			printf("---------ã€1ã€‘å¼€æˆ·---------\n");
+			printf("---------ã€2ã€‘ç™»å½•---------\n");
+			printf("---------ã€3ã€‘é€€å‡º---------\n");
 		}
 		else
 		{
 			printf("\n");
 			printf("-----<Please choose to do business>-----\n");
 			printf("\n");
-			printf("------¡¾1¡¿open an account-----\n");
-			printf("------¡¾2¡¿Login---------------\n");
-			printf("------¡¾3¡¿exit----------------\n");
+			printf("------ã€1ã€‘open an account-----\n");
+			printf("------ã€2ã€‘Login---------------\n");
+			printf("------ã€3ã€‘exit----------------\n");
 		}
 		scanf("%c", &c);
 		getchar();

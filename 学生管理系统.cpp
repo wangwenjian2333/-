@@ -5,56 +5,55 @@
 int iCount;
 struct student
 {
-	int stuID;                      //Ñ§ÉúÑ§ºÅ
-	char Name[100];                 //Ñ§ÉúĞÕÃû
-	char Remove[100];               //Ñ§Éú°à¼¶
+	int stuID;                      //å­¦ç”Ÿå­¦å·
+	char Name[100];                 //å­¦ç”Ÿå§“å
+	char Remove[100];               //å­¦ç”Ÿç­çº§
 
-	struct student *next;           //´æ·ÅÏÂÒ»¸ö½ÚµãµÄµØÖ·
+	struct student *next;           //å­˜æ”¾ä¸‹ä¸€ä¸ªèŠ‚ç‚¹çš„åœ°å€
 };
-struct student* create()            //ÊäÈëº¯Êı
-{
-	char str1;
-	struct student* pHead = NULL;  //³õÊ¼»¯Á´±í£¬Ê¹Í·Ö¸ÕëÎª¿Õ
-	struct student* pNew, *pEnd;   //pNewÖ¸ÏòĞÂ´´½¨µÄ½áµã£¬pEndÖ¸ÏòÔ­À´µÄÎ²½áµã
-	iCount = 0;                    //³õÊ¼»¯Á´±í³¤¶È
-	pEnd = pNew = (struct student*)malloc(sizeof(struct student));//¶¯Ì¬·ÖÅäÒ»¿éÄÚ´æ¿Õ¼ä
 
-	printf("ÇëÊäÈëÑ§ÉúĞÕÃû:");      //ÊäÈëÑ§ÉúĞÅÏ¢
+void input_student(struct student *pNew)
+{
+	printf("è¯·è¾“å…¥å­¦ç”Ÿå§“å:");
 	scanf("%s", &pNew->Name);
 	getchar();
-	printf("ÇëÊäÈëÑ§ÉúÑ§ºÅ:");
+	printf("è¯·è¾“å…¥å­¦ç”Ÿå­¦å·:");
 	scanf("%d", &pNew->stuID);
-	printf("ÇëÊäÈëÑ§Éú°à¼¶:");
+	printf("è¯·è¾“å…¥å­¦ç”Ÿç­çº§:");
 	scanf("%s", &pNew->Remove);
 	getchar();
+}
+
+struct student* create()            //è¾“å…¥å‡½æ•°
+{
+	char str1;
+	struct student* pHead = NULL;  //åˆå§‹åŒ–é“¾è¡¨ï¼Œä½¿å¤´æŒ‡é’ˆä¸ºç©º
+	struct student* pNew, *pEnd;   //pNewæŒ‡å‘æ–°åˆ›å»ºçš„ç»“ç‚¹ï¼ŒpEndæŒ‡å‘åŸæ¥çš„å°¾ç»“ç‚¹
+	iCount = 0;                    //åˆå§‹åŒ–é“¾è¡¨é•¿åº¦
+	pEnd = pNew = (struct student*)malloc(sizeof(struct student));//åŠ¨æ€åˆ†é…ä¸€å—å†…å­˜ç©ºé—´
+
+	input_student(pNew);
 
 	pNew->next = pHead;
 	pEnd = pNew;
 	pHead = pNew;
 	iCount++;
 
-	printf("ÊÇ·ñ¼ÌĞøÊäÈëy/n:");
+	printf("æ˜¯å¦ç»§ç»­è¾“å…¥y/n:");
 	scanf("%c", &str1);
 	printf("\n");
 
 	while (str1!='n')
 	{
-		iCount++;                       //½áµãÊı¼Ó1
-		pNew = (struct student*)malloc(sizeof(struct student));//¶¯Ì¬·ÖÅäÒ»¿éÄÚ´æ¿Õ¼ä
-		printf("ÇëÊäÈëÑ§ÉúĞÕÃû:");      //ÊäÈëÑ§ÉúĞÅÏ¢
-		scanf("%s", &pNew->Name);
-		getchar();
-		printf("ÇëÊäÈëÑ§ÉúÑ§ºÅ:");
-		scanf("%d", &pNew->stuID);
-		printf("ÇëÊäÈëÑ§Éú°à¼¶:");
-		scanf("%s", &pNew->Remove);
-		getchar();
+		iCount++;                       //ç»“ç‚¹æ•°åŠ 1
+		pNew = (struct student*)malloc(sizeof(struct student));//åŠ¨æ€åˆ†é…ä¸€å—å†…å­˜ç©ºé—´
+		input_student(pNew);
 
 		pNew->next = NULL;
 		pEnd->next = pNew;
 		pEnd = pNew;
 
-		printf("ÊÇ·ñ¼ÌĞøÊäÈëy/n:");
+		printf("æ˜¯å¦ç»§ç»­è¾“å…¥y/n:");
 		scanf("%c", &str1);
 		printf("\n");
 	}
@@ -62,7 +61,7 @@ struct student* create()            //ÊäÈëº¯Êı
 }
 
 
-void Print(struct student* pHead)  //Êä³öº¯Êı
+void Print(struct student* pHead)  //è¾“å‡ºå‡½æ•°
 {
 	struct student *pTemp;
 	int iIndex = 1;
@@ -73,7 +72,7 @@ void Print(struct student* pHead)  //Êä³öº¯Êı
 
 	while (pTemp != NULL)
 	{
-		printf("°à¼¶:%-15s ĞÕÃû:%-10s Ñ§ºÅ:%-10d\n", pTemp->Remove, pTemp->Name, pTemp->stuID);
+		printf("ç­çº§:%-15s å§“å:%-10s å­¦å·:%-10d\n", pTemp->Remove, pTemp->Name, pTemp->stuID);
 		pTemp = pTemp->next;
 		iIndex++;
 	}
@@ -81,14 +80,14 @@ void Print(struct student* pHead)  //Êä³öº¯Êı
 
 }
 
-void _delete(struct student* pHead)     //É¾³ıº¯Êı
+void _delete(struct student* pHead)     //åˆ é™¤å‡½æ•°
 {
 	int id,r=1,i;
-	struct student *pTemp;           //ÁÙÊ±Ö¸Õë
-	struct student *pPre;            //±íÊ¾ÒªÉ¾³ı½áµãÇ°µÄ½áµã
-	pTemp = pHead;                   //µÃµ½Í·½áµã
+	struct student *pTemp;           //ä¸´æ—¶æŒ‡é’ˆ
+	struct student *pPre;            //è¡¨ç¤ºè¦åˆ é™¤ç»“ç‚¹å‰çš„ç»“ç‚¹
+	pTemp = pHead;                   //å¾—åˆ°å¤´ç»“ç‚¹
 	pPre = pTemp;
-	printf("ÇëÊäÈëÒªÉ¾³ıÑ§ºÅ");
+	printf("è¯·è¾“å…¥è¦åˆ é™¤å­¦å·");
 	scanf("%d", &id);
 	getchar();
 	while (1)
@@ -114,27 +113,27 @@ void _delete(struct student* pHead)     //É¾³ıº¯Êı
 	pPre->next = pTemp->next;
 	free(pTemp);
 	iCount--;
-	printf("---É¾³ı³É¹¦---\n");
+	printf("---åˆ é™¤æˆåŠŸ---\n");
 }
 
-void find(struct student* pHead)     //ĞÅÏ¢²éÑ¯
+void find(struct student* pHead)     //ä¿¡æ¯æŸ¥è¯¢
 {
 	int _id,j=0;
-	struct student *pTemp;           //ÁÙÊ±Ö¸Õë
+	struct student *pTemp;           //ä¸´æ—¶æŒ‡é’ˆ
 	pTemp = pHead;
-	printf("ÇëÊäÈëÄãÒª²éÑ¯µÄÑ§ÉúÑ§ºÅ£º");
+	printf("è¯·è¾“å…¥ä½ è¦æŸ¥è¯¢çš„å­¦ç”Ÿå­¦å·ï¼š");
 	scanf("%d", &_id);
 	while (pTemp->stuID != NULL)
 	{
 		if (pTemp->stuID == _id)
 		{
-			printf("°à¼¶:%-15s ĞÕÃû:%-10s Ñ§ºÅ:%-10d\n\n", pTemp->Remove, pTemp->Name, pTemp->stuID);
+			printf("ç­çº§:%-15s å§“å:%-10s å­¦å·:%-10d\n\n", pTemp->Remove, pTemp->Name, pTemp->stuID);
 			j++;  
 			break;
 		}
 		else if (j == 0)
 		{
-			printf("---Ã»ÓĞ²éÑ¯µ½ĞÅÏ¢---\n\n"); break;
+			printf("---æ²¡æœ‰æŸ¥è¯¢åˆ°ä¿¡æ¯---\n\n"); break;
 		}
 		
 		pTemp = pTemp->next;
@@ -150,19 +149,19 @@ int main()
 	struct student* pHead;
 	while(1)
 	{
-		printf("É¾³ıĞÅÏ¢ÊäÈë 1\n");
-		printf("Ìí¼ÓĞÅÏ¢ÊäÈë 2\n");
-		printf("Êä³öĞÅÏ¢ÊäÈë 3\n");
-		printf("²éÑ¯ĞÅÏ¢ÊäÈë 4\n");
+		printf("åˆ é™¤ä¿¡æ¯è¾“å…¥ 1\n");
+		printf("æ·»åŠ ä¿¡æ¯è¾“å…¥ 2\n");
+		printf("è¾“å‡ºä¿¡æ¯è¾“å…¥ 3\n");
+		printf("æŸ¥è¯¢ä¿¡æ¯è¾“å…¥ 4\n");
 		scanf("%d", &b);
 		getchar();
 
 		switch (b)
 		{
-		case 1:_delete(pHead);   break;     //É¾³ı
-		case 2:pHead = create(); break;     //Ìí¼Ó
-		case 3:Print(pHead);     break;     //Êä³ö
-		case 4:find(pHead);      break;     //²éÑ¯
+		case 1:_delete(pHead);   break;     //åˆ é™¤
+		case 2:pHead = create(); break;     //æ·»åŠ 
+		case 3:Print(pHead);     break;     //è¾“å‡º
+		case 4:find(pHead);      break;     //æŸ¥è¯¢
 
 		}
 	}
