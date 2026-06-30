@@ -37,25 +37,25 @@ int main()
 		system("cls");
 		print_map();
 		show_cursor(curX,curY);
-		char t=getch();//向上走
+		char t=getch();//鍚戜笂璧�
 			if(t=='w')
 			{
 	    if((curY-1)>=0 && (map[curY-1][curX]=='*' || map[curY-1][curX]=='E'))
 			curY--;
 			}
-		else if(t=='s')//向下走
+		else if(t=='s')//鍚戜笅璧�
 			{
                                                         
 		if((curY+1)<ROW && (map[curY+1][curX]=='*' || map[curY+1][curX]=='E'))
 					curY++;
 			}
-		else if(t=='a')//向左走
+		else if(t=='a')//鍚戝乏璧�
 			{
 			
         if((curX-1)>=0 && (map[curY][curX+1]=='*' || map[curY][curX-1]=='E'))
 			curX--;
 			}
-	    else if(t=='d')//向右走
+	    else if(t=='d')//鍚戝彸璧�
 			{
 				
 		if((curX+1)<COL && (map[curY][curX+1]=='*' || map[curY][curX+1]=='E')) 
@@ -63,7 +63,7 @@ int main()
 			}
 		if(map[curY][curX]=='E')
 			{
-			    printf("卧槽，C语言大佬");
+			    printf("鍗фЫ锛孋璇�瑷�澶т浆");
                 break;
 			}
 }

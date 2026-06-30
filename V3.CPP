@@ -1,5 +1,5 @@
 #include<stdio.h>
-	char str4[] = "2+2*3+2/2-1";//¼òÒ×¼ÆËãÆ÷V3
+	char str4[] = "2+2*3+2/2-1";//ç®€æ˜“è®¡ç®—å™¨V3
 	int j;
 	float fruit;
 	fruit = float(str4[0] - '0');
@@ -39,4 +39,4 @@
 	}
 	printf("V3=%.2f\n",fruit);
 	return 0;
-}//¼òÒ×¼ÆËãÆ÷V3
+}//ç®€æ˜“è®¡ç®—å™¨V3

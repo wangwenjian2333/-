@@ -1,5 +1,5 @@
 #include<stdio.h>
-	char str3[] = "2*2/4*1/1*2*3/2"; //¼òÒ×¼ÆËãÆ÷V2
+	char str3[] = "2*2/4*1/1*2*3/2"; //ç®€æ˜“è®¡ç®—å™¨V2
 	int result;
 	result = str3[0] - '0';
 	for (i = 1; str3[i] != '\0'; i++)
@@ -13,4 +13,4 @@
 			}
 		}
 	}
-	printf("V2=%d\n\n", result);//¼òÒ×¼ÆËãÆ÷V2
+	printf("V2=%d\n\n", result);//ç®€æ˜“è®¡ç®—å™¨V2
