@@ -3,11 +3,11 @@
 
 struct sut
 {
-	char nation[100];//¹ú¼Ò
-	int goldNumber;  //½ğÅÆÊı
-	int silverNumber;//ÒøÅÆÊı
-	int bronzeNumber;//Í­ÅÆÊı
-	int sum;         //×ÜÊı
+	char nation[100];//å›½å®¶
+	int goldNumber;  //é‡‘ç‰Œæ•°
+	int silverNumber;//é“¶ç‰Œæ•°
+	int bronzeNumber;//é“œç‰Œæ•°
+	int sum;         //æ€»æ•°
 };
 int main()
 {
@@ -45,17 +45,17 @@ int main()
 
 	
 	printf("\n\n");
-	FILE *max = fopen("D:\\VS2015\\now1.txt", "w");    //ÎÄ¼şÖ¸Õë£¨½±ÅÆÊı×î¶àµÄ¹ú¼Ò£©
-	FILE *min = fopen("D:\\VS2015\\now2.txt", "w");    //ÎÄ¼şÖ¸Õë£¨½±ÅÆÊı×îÉÙµÄ¹ú¼Ò£©
-	fprintf(max, "%-12s%-8d%-8d%-8d%-8d\n", a[7].nation, a[7].goldNumber, a[7].silverNumber, a[7].bronzeNumber, a[7].sum); //½«½±ÅÆÊı×î¶àµÄ¹ú¼ÒĞ´µ½ÎÄ¼şnow1.txtÖĞ
-	fprintf(min, "%-12s%-8d%-8d%-8d%-8d\n", a[0].nation, a[0].goldNumber, a[0].silverNumber, a[0].bronzeNumber, a[0].sum); //½«½±ÅÆÊı×îÉÙµÄ¹ú¼ÒĞ´µ½ÎÄ¼şnow2.txtÖĞ
-	fclose(max); //¹Ø±ÕÎÄ¼ş
+	FILE *max = fopen("D:\\VS2015\\now1.txt", "w");    //æ–‡ä»¶æŒ‡é’ˆï¼ˆå¥–ç‰Œæ•°æœ€å¤šçš„å›½å®¶ï¼‰
+	FILE *min = fopen("D:\\VS2015\\now2.txt", "w");    //æ–‡ä»¶æŒ‡é’ˆï¼ˆå¥–ç‰Œæ•°æœ€å°‘çš„å›½å®¶ï¼‰
+	fprintf(max, "%-12s%-8d%-8d%-8d%-8d\n", a[7].nation, a[7].goldNumber, a[7].silverNumber, a[7].bronzeNumber, a[7].sum); //å°†å¥–ç‰Œæ•°æœ€å¤šçš„å›½å®¶å†™åˆ°æ–‡ä»¶now1.txtä¸­
+	fprintf(min, "%-12s%-8d%-8d%-8d%-8d\n", a[0].nation, a[0].goldNumber, a[0].silverNumber, a[0].bronzeNumber, a[0].sum); //å°†å¥–ç‰Œæ•°æœ€å°‘çš„å›½å®¶å†™åˆ°æ–‡ä»¶now2.txtä¸­
+	fclose(max); //å…³é—­æ–‡ä»¶
 	fclose(min);
 	
 
-	printf("---½±ÅÆÊı×î¶àµÄ¹ú¼ÒÊÇ:%-12s ½ğÅÆ:%-8d ÒøÅÆ:%-8d Í­ÅÆ:%-8d ½±ÅÆÊı:%-8d---\n"
-		, a[7].nation, a[7].goldNumber, a[7].silverNumber, a[7].bronzeNumber, a[7].sum);  //´òÓ¡½±ÅÆÊı×î¶àµÄ¹ú¼Òµ½ÆÁÄ»
-	printf("---½±ÅÆÊı×îÉÙµÄ¹ú¼ÒÊÇ:%-12s ½ğÅÆ:%-8d ÒøÅÆ:%-8d Í­ÅÆ:%-8d ½±ÅÆÊı:%-8d---\n"   //´òÓ¡½±ÅÆÊı×îÉÙµÄ¹ú¼Òµ½ÆÁÄ»
+	printf("---å¥–ç‰Œæ•°æœ€å¤šçš„å›½å®¶æ˜¯:%-12s é‡‘ç‰Œ:%-8d é“¶ç‰Œ:%-8d é“œç‰Œ:%-8d å¥–ç‰Œæ•°:%-8d---\n"
+		, a[7].nation, a[7].goldNumber, a[7].silverNumber, a[7].bronzeNumber, a[7].sum);  //æ‰“å°å¥–ç‰Œæ•°æœ€å¤šçš„å›½å®¶åˆ°å±å¹•
+	printf("---å¥–ç‰Œæ•°æœ€å°‘çš„å›½å®¶æ˜¯:%-12s é‡‘ç‰Œ:%-8d é“¶ç‰Œ:%-8d é“œç‰Œ:%-8d å¥–ç‰Œæ•°:%-8d---\n"   //æ‰“å°å¥–ç‰Œæ•°æœ€å°‘çš„å›½å®¶åˆ°å±å¹•
 		, a[0].nation, a[0].goldNumber, a[0].silverNumber, a[0].bronzeNumber, a[0].sum);
 
 
@@ -72,11 +72,11 @@ int main()
 		}
 	}
 
-	FILE *wfp = fopen("D:\\VS2015\\file_sorted.txt", "w");  //°´ÕÕ½ğÅÆ½±ÅÆÊıÁ¿½øĞĞÉıĞòÅÅĞò²¢Êä³ö½á¹ûµ½ file_sorted.txt
+	FILE *wfp = fopen("D:\\VS2015\\file_sorted.txt", "w");  //æŒ‰ç…§é‡‘ç‰Œå¥–ç‰Œæ•°é‡è¿›è¡Œå‡åºæ’åºå¹¶è¾“å‡ºç»“æœåˆ° file_sorted.txt
 	for (i = 0; i<8; i++)
 	{
 		fprintf(wfp, "%-12s%-8d%-8d%-8d%-8d\n", a[i].nation, a[i].goldNumber, a[i].silverNumber, a[i].bronzeNumber, a[i].sum);
 	}
-	fclose(wfp);//¹Ø±ÕÎÄ¼ş
+	fclose(wfp);//å…³é—­æ–‡ä»¶
 	return 0;
 }

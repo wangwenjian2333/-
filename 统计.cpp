@@ -6,17 +6,19 @@ void main()
 	char b[100];
 	char *p=a;
 	int c=0;
-	printf("ÇëÊäÈë×Ö·û´®:");
-	gets(a);
+	printf("è¯·è¾“å…¥å­—ç¬¦ä¸²:");
+	fgets(a, sizeof(a), stdin);
+	a[strcspn(a, "\n")] = '\0';
 	strlwr(a);
 	printf("\n");
-	printf("ÇëÊäÈëÄãÏëÒª²éÕÒµÄÄÚÈİ:");
-	gets(b);
+	printf("è¯·è¾“å…¥ä½ æƒ³è¦æŸ¥æ‰¾çš„å†…å®¹:");
+	fgets(b, sizeof(b), stdin);
+	b[strcspn(b, "\n")] = '\0';
 	printf("\n");
 	while((p=strstr(p,b))!=NULL)
 	{
         c++;
 		p++;
 	}
-	printf("²éÕÒÄÚÈİµÄ¸öÊıÎª:%d\n",c);
+	printf("æŸ¥æ‰¾å†…å®¹çš„ä¸ªæ•°ä¸º:%d\n",c);
  }
