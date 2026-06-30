@@ -29,6 +29,11 @@ int main()
 		else if (*p == '/')
 		{
 			p=getOperand(++p,&temp);
+			if (temp == 0)
+			{
+				printf("Error: division by zero!\n");
+				return 1;
+			}
 			operand[j-1]/=temp;
 			continue;
 		}

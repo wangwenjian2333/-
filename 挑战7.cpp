@@ -23,7 +23,7 @@ int main()
 	}
 	for (j = 0; j < n; j++)
 	{
-		int M;
+		int M = -1;
 		for (i = 0; i < a; i++)
 		{
 			if (Iint[j] == student[i].seat1)
@@ -31,7 +31,14 @@ int main()
 				M = i; break;
 			}
 		}
-		printf("%s %d\n",student[M].sutdent_ID,student[M].seat2);
+		if (M == -1)
+		{
+			printf("Error: seat %d not found!\n", Iint[j]);
+		}
+		else
+		{
+			printf("%s %d\n",student[M].sutdent_ID,student[M].seat2);
+		}
 	}
 	return 0;
 }
